@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joker da Transmissão de Dados · UFCD 6127</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --bg: #060a12;
+  --card: rgba(12, 18, 32, 0.9);
+  --border: rgba(56, 189, 248, 0.22);
+  --primary: #38bdf8;
+  --primary-dark: #0ea5e9;
+  --accent: #a78bfa;
+  --success: #34d399;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 15% 15%, rgba(56, 189, 248, 0.09) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 85%, rgba(167, 139, 250, 0.08) 0%, transparent 50%),
+    var(--bg);
+}
+
+.grid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+  mask-image: radial-gradient(ellipse at center, black 10%, transparent 75%);
+}
+
+/* Screens */
+.screen {
+  display: none;
+  min-height: 100vh;
+  padding: 2rem 1.25rem;
+  max-width: 720px;
+  margin: 0 auto;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* Start screen */
+.logo {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  text-align: center;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, #fff 10%, var(--primary) 50%, var(--accent) 90%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle {
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 2rem;
+  font-size: 0.95rem;
+}
+
+.rules-box {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.rules-box h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.95rem;
+  color: var(--primary);
+  margin-bottom: 1rem;
+  letter-spacing: 1px;
+}
+
+.rules-box ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.rules-box li {
+  display: flex;
+  gap: 0.7rem;
+  font-size: 0.92rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.rules-box li span {
+  color: var(--primary);
+  font-weight: 700;
+  min-width: 1.4rem;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.success {
+  color: var(--success);
+}
+
+.primary-text {
+  color: var(--primary);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.95rem 1.8rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: #0f172a;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+  width: 100%;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 0 36px rgba(56, 189, 248, 0.55);
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-next {
+  width: auto;
+  min-width: 160px;
+}
+
+.btn-help {
+  background: rgba(167, 139, 250, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(167, 139, 250, 0.4);
+  font-size: 0.9rem;
+  padding: 0.7rem 1.2rem;
+}
+
+.btn-help:hover:not(:disabled) {
+  background: rgba(167, 139, 250, 0.25);
+}
+
+.btn-help:disabled,
+.btn-help.used {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-help.used {
+  text-decoration: line-through;
+}
+
+/* HUD */
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.hud-item {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.hud-item strong {
+  color: var(--primary);
+  font-family: 'Orbitron', sans-serif;
+}
+
+.progress-track {
+  height: 6px;
+  background: rgba(56, 189, 248, 0.12);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 1.75rem;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  width: 0%;
+  transition: width 0.4s ease;
+}
+
+/* Question card */
+.q-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.q-number {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.8rem;
+  color: var(--primary);
+  letter-spacing: 1px;
+  margin-bottom: 0.75rem;
+}
+
+.q-text {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 1.5rem;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.option {
+  padding: 1rem 1.2rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.95rem;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.option:hover:not(.disabled) {
+  border-color: var(--primary);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.option .letter {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.option.correct {
+  border-color: var(--success);
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--success);
+}
+
+.option.correct .letter {
+  background: rgba(52, 211, 153, 0.25);
+  color: var(--success);
+}
+
+.option.wrong {
+  border-color: var(--danger);
+  background: rgba(248, 113, 113, 0.1);
+  color: var(--danger);
+}
+
+.option.wrong .letter {
+  background: rgba(248, 113, 113, 0.2);
+  color: var(--danger);
+}
+
+.option.disabled {
+  pointer-events: none;
+}
+
+.option.hidden {
+  opacity: 0.25;
+  pointer-events: none;
+  text-decoration: line-through;
+}
+
+/* Feedback */
+.feedback {
+  margin-top: 1.1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  display: none;
+}
+
+.feedback.show {
+  display: block;
+}
+
+.feedback.ok {
+  background: rgba(52, 211, 153, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+  color: var(--success);
+}
+
+.feedback.bad {
+  background: rgba(248, 113, 113, 0.08);
+  border: 1px solid rgba(248, 113, 113, 0.25);
+  color: var(--danger);
+}
+
+.game-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Result screen */
+.result-box {
+  text-align: center;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 2.5rem 1.75rem;
+}
+
+.medal {
+  font-size: 3.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.result-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+.score-big {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 3.2rem;
+  font-weight: 900;
+  color: var(--primary);
+  line-height: 1;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.score-label {
+  color: var(--muted);
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.prize {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(167, 139, 250, 0.12));
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 14px;
+  padding: 1.25rem;
+  margin: 1.5rem 0;
+  display: none;
+}
+
+.prize h3 {
+  font-family: 'Orbitron', sans-serif;
+  color: var(--primary);
+  font-size: 1.1rem;
+  margin-bottom: 0.4rem;
+}
+
+.prize p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.mention {
+  display: none;
+  margin: 1.25rem 0;
+  color: var(--warning);
+}
+
+.fail {
+  display: none;
+  margin: 1.25rem 0;
+  color: var(--danger);
+}
+
+footer {
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .q-text {
+    font-size: 1.05rem;
+  }
+
+  .option {
+    font-size: 0.9rem;
+    padding: 0.85rem 1rem;
+  }
+
+  .game-actions {
+    flex-direction: column;
+  }
+
+  .btn-next {
+    width: 100%;
+  }
+}
+
+/* ========== ANIMAÇÕES DE RESULTADO ========== */
+
+/* Vitória – escala + brilho */
+.result-box.win-anim {
+  animation: winPulse 0.8s ease-out;
+  box-shadow: 0 0 40px rgba(56, 189, 248, 0.35), 0 0 80px rgba(52, 211, 153, 0.2);
+  border-color: rgba(52, 211, 153, 0.5);
+}
+
+@keyframes winPulse {
+  0%   { transform: scale(0.85); opacity: 0; }
+  50%  { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.result-box.win-anim .medal {
+  animation: medalBounce 0.9s ease-out;
+}
+
+@keyframes medalBounce {
+  0%   { transform: scale(0) rotate(-30deg); }
+  60%  { transform: scale(1.3) rotate(10deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.result-box.win-anim .score-big {
+  animation: scoreGlow 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes scoreGlow {
+  from { text-shadow: 0 0 10px rgba(56, 189, 248, 0.4); }
+  to   { text-shadow: 0 0 25px rgba(56, 189, 248, 0.9), 0 0 50px rgba(167, 139, 250, 0.5); }
+}
+
+/* Derrota – shake + desvanecer */
+.result-box.lose-anim {
+  animation: loseShake 0.7s ease-out;
+  border-color: rgba(248, 113, 113, 0.4);
+  box-shadow: 0 0 30px rgba(248, 113, 113, 0.2);
+}
+
+@keyframes loseShake {
+  0%   { transform: translateX(0); opacity: 0; }
+  15%  { transform: translateX(-12px); }
+  30%  { transform: translateX(10px); }
+  45%  { transform: translateX(-8px); }
+  60%  { transform: translateX(6px); }
+  75%  { transform: translateX(-4px); }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+.result-box.lose-anim .medal {
+  animation: medalFall 0.8s ease-out;
+  filter: grayscale(0.6);
+}
+
+@keyframes medalFall {
+  0%   { transform: translateY(-40px) rotate(-20deg); opacity: 0; }
+  100% { transform: translateY(0) rotate(0); opacity: 1; }
+}
+
+/* Confetes */
+.confetti {
+  position: fixed;
+  top: -20px;
+  z-index: 9999;
+  border-radius: 2px;
+  pointer-events: none;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="grid"></div>
+
+  <!-- START SCREEN -->
+  <div class="screen active" id="screenStart">
+    <div class="logo">JOKER<br>Transmissão de Dados</div>
+    <p class="subtitle">UFCD 6127 · Redes – Comunicação de Dados</p>
+
+    <div class="rules-box">
+      <h3>REGRAS DO JOGO</h3>
+      <ul>
+        <li><span>01</span> São 13 perguntas de escolha múltipla (A B C D).</li>
+        <li><span>02</span> Só existe uma resposta correta em cada pergunta.</li>
+        <li><span>03</span> Tens <strong class="accent">1 ajuda especial</strong>: “Eliminar 2” — remove duas opções erradas (podes usar só uma vez).</li>
+        <li><span>04</span> Acerta <strong class="success">pelo menos 10</strong> perguntas para ganhar o prémio virtual.</li>
+        <li><span>05</span> 7 a 9 corretas = Menção Honrosa · Menos de 7 = “Volta a estudar”.</li>
+      </ul>
+    </div>
+
+    <button class="btn btn-primary" onclick="startGame()">Começar o Jogo →</button>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div class="screen" id="screenGame">
+    <div class="hud">
+      <div class="hud-item">Pergunta <strong id="qNum">1</strong>/13</div>
+      <div class="hud-item">Acertos: <strong id="scoreLive">0</strong></div>
+      <div class="hud-item">Ajuda: <strong id="helpStatus">Disponível</strong></div>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-number" id="qLabel">PERGUNTA 01</div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="game-actions">
+      <button class="btn btn-help" id="btnHelp" onclick="useHelp()">✦ Eliminar 2</button>
+      <button class="btn btn-primary btn-next" id="btnNext" onclick="nextQuestion()" disabled>Seguinte →</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="screenResult">
+    <div class="result-box">
+      <div class="medal" id="medal">🏆</div>
+      <div class="result-title">RESULTADO FINAL</div>
+      <div class="score-big" id="finalScore">0/13</div>
+      <div class="score-label" id="scoreLabel"></div>
+
+      <div class="prize" id="prizeBox">
+        <h3>PRÉMIO DESBLOQUEADO</h3>
+        <p>Certificado digital de<br><strong class="primary-text">Especialista em Comunicação de Dados</strong><br>+ título de “Joker da Rede”</p>
+      </div>
+
+      <div class="mention" id="mentionBox">Menção Honrosa — quase lá!</div>
+      <div class="fail" id="failBox">Volta a estudar os materiais da UFCD 6127</div>
+
+      <button class="btn btn-primary" onclick="restartGame()" style="margin-top:1rem;">Jogar Outra Vez</button>
+    </div>
+  </div>
+
+  <footer>Recurso digital · UFCD 6127 · Características Físicas e Tipos de Transmissão de Dados</footer>
+
+  <script>
+/* ===================== SONS (Web Audio API) ===================== */
+let audioCtx = null;
+
+function getAudio() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function playTone(freq, duration, type = 'sine', volume = 0.18) {
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(volume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
+  } catch (e) {}
+}
+
+function soundSelect() {
+  playTone(520, 0.08, 'square', 0.12);
+}
+
+function soundCorrect() {
+  playTone(523.25, 0.12, 'sine', 0.2);      // C5
+  setTimeout(() => playTone(659.25, 0.12, 'sine', 0.2), 100); // E5
+  setTimeout(() => playTone(783.99, 0.22, 'sine', 0.22), 200); // G5
+}
+
+function soundWrong() {
+  playTone(300, 0.15, 'sawtooth', 0.15);
+  setTimeout(() => playTone(200, 0.25, 'sawtooth', 0.12), 120);
+}
+
+function soundWin() {
+  const notes = [523.25, 659.25, 783.99, 1046.50];
+  notes.forEach((f, i) => {
+    setTimeout(() => playTone(f, 0.25, 'sine', 0.2), i * 140);
+  });
+}
+
+function soundLose() {
+  playTone(400, 0.2, 'triangle', 0.15);
+  setTimeout(() => playTone(320, 0.25, 'triangle', 0.12), 180);
+  setTimeout(() => playTone(240, 0.4, 'triangle', 0.1), 360);
+}
+
+/* ===================== PERGUNTAS ===================== */
+const questions = [
+  {
+    q: "Qual destas afirmações descreve corretamente a transmissão SIMPLEX?",
+    options: [
+      "Os dados circulam nos dois sentidos ao mesmo tempo",
+      "Os dados circulam nos dois sentidos, mas nunca ao mesmo tempo",
+      "Os dados circulam apenas num sentido",
+      "Os dados são enviados em paralelo por vários fios"
+    ],
+    correct: 2,
+    explain: "Simplex = comunicação apenas num sentido (ex.: televisão, rádio)."
+  },
+  {
+    q: "Na transmissão HALF-DUPLEX, o que acontece?",
+    options: [
+      "Só um sentido é possível (ex.: rádio AM)",
+      "Ambos os sentidos são possíveis, mas não em simultâneo",
+      "Ambos os sentidos são possíveis em simultâneo",
+      "Só é usada em fibra ótica"
+    ],
+    correct: 1,
+    explain: "Half-duplex permite os dois sentidos, mas nunca ao mesmo tempo (ex.: walkie-talkie)."
+  },
+  {
+    q: "Qual é a principal vantagem da transmissão FULL-DUPLEX?",
+    options: [
+      "Usa menos largura de banda",
+      "Permite comunicação nos dois sentidos ao mesmo tempo",
+      "É mais barata de implementar",
+      "Não precisa de sincronização"
+    ],
+    correct: 1,
+    explain: "Full-duplex = enviar e receber em simultâneo (telefone, switches modernos)."
+  },
+  {
+    q: "Qual das seguintes é uma CARACTERÍSTICA FÍSICA de um canal de transmissão?",
+    options: [
+      "Protocolo TCP/IP",
+      "Atenuação do sinal",
+      "Endereço IP",
+      "Porta lógica"
+    ],
+    correct: 1,
+    explain: "Atenuação, ruído, largura de banda e atraso são características físicas do canal."
+  },
+  {
+    q: "O que é a ATENUAÇÃO?",
+    options: [
+      "Aumento da potência do sinal ao longo da distância",
+      "Diminuição da potência do sinal ao longo da distância",
+      "Interferência eletromagnética entre cabos",
+      "Conversão de sinal analógico em digital"
+    ],
+    correct: 1,
+    explain: "Atenuação é a perda natural de potência do sinal com a distância."
+  },
+  {
+    q: "Qual destes meios de transmissão é NÃO GUIADO?",
+    options: [
+      "Cabo de par trançado",
+      "Cabo coaxial",
+      "Fibra ótica",
+      "Ondas de rádio (Wi-Fi)"
+    ],
+    correct: 3,
+    explain: "Meios não guiados = sem fio (rádio, micro-ondas, infravermelhos)."
+  },
+  {
+    q: "Na transmissão em SÉRIE, os bits são enviados:",
+    options: [
+      "Todos ao mesmo tempo por vários fios",
+      "Um a seguir ao outro pelo mesmo canal",
+      "Apenas em fibra ótica",
+      "Sempre de forma síncrona"
+    ],
+    correct: 1,
+    explain: "Série = um bit de cada vez pelo mesmo caminho (USB, SATA, Ethernet)."
+  },
+  {
+    q: "Qual é a diferença principal entre transmissão SÍNCRONA e ASSÍNCRONA?",
+    options: [
+      "A síncrona usa um relógio comum para sincronizar emissor e recetor",
+      "A assíncrona é sempre mais rápida",
+      "A síncrona não precisa de bits de start/stop",
+      "Ambas as opções A e C estão corretas"
+    ],
+    correct: 3,
+    explain: "Síncrona usa relógio comum e normalmente não precisa de start/stop; assíncrona usa start/stop."
+  },
+  {
+    q: "O que caracteriza a transmissão em BANDA BASE (baseband)?",
+    options: [
+      "Usa várias frequências ao mesmo tempo",
+      "O sinal digital ocupa toda a largura de banda do meio",
+      "Só é usada em redes sem fios",
+      "É exclusiva de satélites"
+    ],
+    correct: 1,
+    explain: "Baseband = o sinal digital usa toda a capacidade do meio (ex.: Ethernet clássica)."
+  },
+  {
+    q: "Qual destes problemas é mais comum em cabos de cobre longos?",
+    options: [
+      "Dispersão cromática",
+      "Atenuação e interferência eletromagnética",
+      "Reflexão total interna",
+      "Perda de polarização"
+    ],
+    correct: 1,
+    explain: "Cabos de cobre sofrem atenuação e interferências eletromagnéticas com a distância."
+  },
+  {
+    q: "A FIBRA ÓTICA transmite dados através de:",
+    options: [
+      "Sinais elétricos",
+      "Pulsos de luz",
+      "Ondas de rádio",
+      "Campos magnéticos"
+    ],
+    correct: 1,
+    explain: "Fibra ótica usa luz → imune a interferências eletromagnéticas e com enorme largura de banda."
+  },
+  {
+    q: "Qual destas afirmações sobre o RUÍDO num canal de comunicação é verdadeira?",
+    options: [
+      "O ruído só existe em transmissão sem fios",
+      "O ruído é qualquer sinal indesejado que se mistura com o sinal útil",
+      "O ruído aumenta a velocidade de transmissão",
+      "O ruído só afeta transmissão analógica"
+    ],
+    correct: 1,
+    explain: "Ruído = qualquer interferência indesejada (térmico, crosstalk, impulso, etc.)."
+  },
+  {
+    q: "Porque é que as características do canal (atenuação, ruído, largura de banda) influenciam a comunicação?",
+    options: [
+      "Porque determinam a velocidade máxima, a distância e a fiabilidade da transmissão",
+      "Porque só afetam a camada de aplicação",
+      "Porque não têm qualquer impacto se usarmos TCP",
+      "Porque só interessam em redes locais"
+    ],
+    correct: 0,
+    explain: "Estas características limitam a velocidade, o alcance e a qualidade da comunicação."
+  }
+];
+
+/* ===================== ESTADO DO JOGO ===================== */
+let current = 0;
+let score = 0;
+let helpUsed = false;
+let answered = false;
+const letters = ['A', 'B', 'C', 'D'];
+
+function startGame() {
+  // Ativar áudio no primeiro clique (obrigatório nos browsers)
+  getAudio();
+
+  current = 0;
+  score = 0;
+  helpUsed = false;
+  answered = false;
+
+  document.getElementById('helpStatus').textContent = 'Disponível';
+  document.getElementById('btnHelp').disabled = false;
+  document.getElementById('btnHelp').classList.remove('used');
+  document.getElementById('scoreLive').textContent = '0';
+
+  // Limpar classes de animação do resultado anterior
+  const box = document.querySelector('.result-box');
+  box.classList.remove('win-anim', 'lose-anim');
+
+  showScreen('screenGame');
+  loadQuestion();
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function loadQuestion() {
+  answered = false;
+  const q = questions[current];
+
+  document.getElementById('qNum').textContent = current + 1;
+  document.getElementById('qLabel').textContent = `PERGUNTA ${String(current + 1).padStart(2, '0')}`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('progressFill').style.width = `${(current / questions.length) * 100}%`;
+  document.getElementById('btnNext').disabled = true;
+  document.getElementById('btnNext').textContent = current === questions.length - 1 ? 'Ver Resultado' : 'Seguinte →';
+
+  const feedback = document.getElementById('feedback');
+  feedback.className = 'feedback';
+  feedback.textContent = '';
+
+  const container = document.getElementById('options');
+  container.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    div.onclick = () => selectOption(i, div);
+    container.appendChild(div);
+  });
+}
+
+function selectOption(index, el) {
+  if (answered) return;
+  answered = true;
+
+  soundSelect(); // som ao clicar
+
+  const q = questions[current];
+  const options = document.querySelectorAll('.option');
+
+  options.forEach(o => o.classList.add('disabled'));
+
+  if (index === q.correct) {
+    el.classList.add('correct');
+    score++;
+    document.getElementById('scoreLive').textContent = score;
+    showFeedback(true, q.explain);
+    setTimeout(soundCorrect, 80);
+  } else {
+    el.classList.add('wrong');
+    options[q.correct].classList.add('correct');
+    showFeedback(false, q.explain);
+    setTimeout(soundWrong, 80);
+  }
+
+  document.getElementById('btnNext').disabled = false;
+}
+
+function showFeedback(ok, text) {
+  const fb = document.getElementById('feedback');
+  fb.textContent = (ok ? '✓ Correto! ' : '✗ Incorreto. ') + text;
+  fb.className = 'feedback show ' + (ok ? 'ok' : 'bad');
+}
+
+function useHelp() {
+  if (helpUsed || answered) return;
+
+  helpUsed = true;
+  soundSelect();
+  document.getElementById('btnHelp').disabled = true;
+  document.getElementById('btnHelp').classList.add('used');
+  document.getElementById('helpStatus').textContent = 'Usada';
+
+  const q = questions[current];
+  const options = document.querySelectorAll('.option');
+
+  let wrong = [];
+  for (let i = 0; i < 4; i++) {
+    if (i !== q.correct) wrong.push(i);
+  }
+  wrong.sort(() => Math.random() - 0.5);
+  const toHide = wrong.slice(0, 2);
+  toHide.forEach(i => options[i].classList.add('hidden'));
+}
+
+function nextQuestion() {
+  if (current < questions.length - 1) {
+    current++;
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('finalScore').textContent = `${score}/13`;
+
+  const prize = document.getElementById('prizeBox');
+  const mention = document.getElementById('mentionBox');
+  const fail = document.getElementById('failBox');
+  const medal = document.getElementById('medal');
+  const label = document.getElementById('scoreLabel');
+  const box = document.querySelector('.result-box');
+
+  prize.style.display = 'none';
+  mention.style.display = 'none';
+  fail.style.display = 'none';
+  box.classList.remove('win-anim', 'lose-anim');
+
+  if (score >= 10) {
+    // VITÓRIA
+    medal.textContent = '🏆';
+    label.textContent = 'Parabéns! Completaste o desafio com sucesso.';
+    prize.style.display = 'block';
+    box.classList.add('win-anim');
+    soundWin();
+    launchConfetti();
+  } else if (score >= 7) {
+    // MENÇÃO
+    medal.textContent = '🥈';
+    label.textContent = 'Bom resultado — continua a treinar!';
+    mention.style.display = 'block';
+    box.classList.add('win-anim');
+    soundCorrect();
+  } else {
+    // DERROTA
+    medal.textContent = '📚';
+    label.textContent = 'Ainda há caminho pela frente.';
+    fail.style.display = 'block';
+    box.classList.add('lose-anim');
+    soundLose();
+  }
+
+  showScreen('screenResult');
+}
+
+function restartGame() {
+  // Limpar confetes se existirem
+  document.querySelectorAll('.confetti').forEach(c => c.remove());
+  showScreen('screenStart');
+}
+
+/* ===================== CONFETES (vitória) ===================== */
+function launchConfetti() {
+  const colors = ['#38bdf8', '#a78bfa', '#34d399', '#fbbf24', '#f87171', '#fff'];
+  for (let i = 0; i < 60; i++) {
+    const conf = document.createElement('div');
+    conf.className = 'confetti';
+    conf.style.left = Math.random() * 100 + 'vw';
+    conf.style.background = colors[Math.floor(Math.random() * colors.length)];
+    conf.style.animationDelay = Math.random() * 0.8 + 's';
+    conf.style.animationDuration = (2.5 + Math.random() * 2) + 's';
+    conf.style.width = (6 + Math.random() * 8) + 'px';
+    conf.style.height = (6 + Math.random() * 8) + 'px';
+    document.body.appendChild(conf);
+    setTimeout(() => conf.remove(), 5000);
+  }
+}
+
+</script>
+</body>
+</html>
